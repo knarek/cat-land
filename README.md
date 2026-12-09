@@ -1,4 +1,4 @@
-# CowCat — Endless Trail
+# <img src="cowcat-icon.svg" alt="Kinzo icon" width="64" height="64" align="absmiddle"> CowCat — Endless Trail
 
 CowCat is a small, browser-based endless runner. Guide a cat along a winding trail, avoid hazards, and see how far you can travel. The game is built with plain HTML, CSS, and JavaScript; it has no build step or external dependencies.
 
