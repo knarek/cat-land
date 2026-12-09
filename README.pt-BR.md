@@ -1,4 +1,4 @@
-# CowCat — Trilha sem fim
+# <img src="cowcat-icon.svg" alt="Kinzo icon" width="64" height="64" align="absmiddle"> CowCat — Trilha sem fim
 
 CowCat é um jogo endless runner simples, executado no navegador. Guie um gato por uma trilha sinuosa, desvie dos obstáculos e tente chegar o mais longe possível. O jogo usa HTML, CSS e JavaScript puros, sem etapa de build ou dependências externas.
 
