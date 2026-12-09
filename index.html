@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#17231c" />
+    <link rel="icon" type="image/svg+xml" href="cowcat-icon.svg" />
+    <title>Manchinha — Trilha sem fim</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Manchinha, início">
+          <span class="brand-icon" aria-hidden="true">
+            <svg class="brand-cat-icon" viewBox="0 0 48 48">
+              <path d="M8 21 7 7Q7 4 10 6L20 15Q24 13 28 15L38 6Q41 4 41 7L40 21Q44 25 41 33 38 42 24 43 10 42 7 33 4 25 8 21Z" fill="#303332" stroke="#111a15" stroke-width="1.5" stroke-linejoin="round" />
+              <path d="m11 10 7 6-6 2zM37 10l-7 6 6 2z" fill="#899b7d" />
+              <circle cx="17.5" cy="25" r="1.5" fill="#f3eee1" />
+              <circle cx="30.5" cy="25" r="1.5" fill="#f3eee1" />
+              <path d="M9 32Q15 30 21 33L24 35 27 33Q33 30 39 32 37 41 24 43 11 41 9 32Z" fill="#f3eee1" />
+              <path d="m21.5 31 2.5 2 2.5-2-2.5-2z" fill="#303332" />
+            </svg>
+          </span>
+          <span class="brand-copy"><span id="brand-name">MANCHINHA</span><span class="brand-subtitle" id="brand-subtitle">TRILHA SEM FIM</span></span>
+        </a>
+        <div class="stats" aria-live="polite">
+          <div class="stat"><span class="stat-label">DISTÂNCIA</span><strong id="distance">0 m</strong></div>
+          <div class="stat"><span class="stat-label">RITMO</span><strong id="speed">0 km/h</strong></div>
+          <div class="stat"><span class="stat-label">TEMPO</span><strong id="time-of-day">DIA</strong></div>
+          <div class="stat"><span class="stat-label">RECORDE</span><strong id="record-distance">0 m</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <select class="language-select" id="language-select" aria-label="Idioma">
+            <option value="pt">PT-BR</option>
+            <option value="en">EN</option>
+          </select>
+          <button class="icon-button" id="pause-button" type="button" aria-label="Pausar jogo" title="Pausar (Esc)">Ⅱ</button>
+        </div>
+      </header>
+
+      <section class="game-frame" id="game-frame" aria-label="Jogo Manchinha">
+        <svg id="world" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Trilha vista de cima, com um gatinho caminhando">
+          <defs>
+            <linearGradient id="trailGradient" x1="0" x2="0.8" y1="0" y2="1">
+              <stop offset="0" stop-color="#b99768" />
+              <stop offset="1" stop-color="#d0aa73" />
+            </linearGradient>
+            <linearGradient id="waterGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#68c7d4" />
+              <stop offset="1" stop-color="#318ca8" />
+            </linearGradient>
+            <filter id="softShadow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="7" />
+            </filter>
+          </defs>
+          <rect id="grass" width="1000" height="700" fill="#78b96d" />
+          <g id="far-scenery"></g>
+          <g id="trail"></g>
+          <g id="near-scenery"></g>
+          <g id="hazards"></g>
+          <ellipse id="cat-shadow" class="cat-shadow" cx="500" cy="543" rx="26" ry="18" fill="#17211a" opacity=".3" filter="url(#softShadow)" />
+          <rect id="night-tint" width="1000" height="700" fill="#101b3c" opacity="0" pointer-events="none" />
+          <g id="cat" transform="translate(500 520)">
+            <g id="cat-body">
+              <g id="cat-tail">
+                <path d="M0 42 C-4 57 8 67 24 61 C39 55 38 41 31 34" fill="none" stroke="#29302d" stroke-width="10" stroke-linecap="round" />
+              </g>
+              <g class="cat-leg cat-leg-back-left" transform="translate(-17 27)">
+                <g class="leg-swing">
+                  <path d="M0 0 C-8 5-10 15-6 22 Q0 28 7 22 L6 3Z" fill="#303332" stroke="#29302d" stroke-width="2.5" />
+                  <path d="M-5 14 Q0 10 6 14 L7 22 Q0 28-6 22Z" fill="#303332" />
+                  <ellipse cx="0" cy="22" rx="7" ry="5" fill="#f3eee1" stroke="#29302d" stroke-width="2" />
+                </g>
+              </g>
+              <g class="cat-leg cat-leg-back-right" transform="translate(17 27)">
+                <g class="leg-swing">
+                  <path d="M0 0 C8 5 10 15 6 22 Q0 28-7 22 L-6 3Z" fill="#303332" stroke="#29302d" stroke-width="2.5" />
+                  <path d="M5 14 Q0 10-6 14 L-7 22 Q0 28 6 22Z" fill="#303332" />
+                  <ellipse cx="0" cy="22" rx="7" ry="5" fill="#f3eee1" stroke="#29302d" stroke-width="2" />
+                </g>
+              </g>
+              <g class="cat-leg cat-leg-front-left" transform="translate(-27 -7)">
+                <g class="leg-swing">
+                  <path d="M0 0 C-8 4-10 14-6 21 Q0 27 7 21 L6 2Z" fill="#f3eee1" stroke="#29302d" stroke-width="2.5" />
+                  <path d="M-6 12 Q0 8 6 12 L7 21 Q0 27-6 21Z" fill="#303332" />
+                  <ellipse cx="0" cy="21" rx="7" ry="5" fill="#f3eee1" stroke="#29302d" stroke-width="2" />
+                </g>
+              </g>
+              <g class="cat-leg cat-leg-front-right" transform="translate(27 -7)">
+                <g class="leg-swing">
+                  <path d="M0 0 C8 4 10 14 6 21 Q0 27-7 21 L-6 2Z" fill="#f3eee1" stroke="#29302d" stroke-width="2.5" />
+                  <path d="M6 12 Q0 8-6 12 L-7 21 Q0 27 6 21Z" fill="#303332" />
+                  <ellipse cx="0" cy="21" rx="7" ry="5" fill="#f3eee1" stroke="#29302d" stroke-width="2" />
+                </g>
+              </g>
+              <ellipse cx="0" cy="12" rx="24" ry="40" fill="#f3eee1" stroke="#29302d" stroke-width="3.5" />
+              <path d="M-20 4 C-17-8-9-13-3-8 C2-1-4 10-12 14 C-18 17-23 12-20 4Z" fill="#303332" />
+              <path d="M8 17 C6 6 12-3 18 1 C22 5 20 17 15 24 C11 28 7 24 8 17Z" fill="#303332" />
+              <path d="M10 0 Q9-5 14-8 Q19-5 20 0 Q18 4 14 5Z" fill="#303332" />
+              <path d="M-13 35 C-15 33-19 29-19 26 C-19 22-14 21-12 25 C-10 21-5 22-5 26 C-5 29-10 33-13 35Z" fill="#303332" />
+              <path d="M1 36 Q5 31 10 34 Q14 39 9 43 Q4 45 1 40Z" fill="#303332" />
+              <path d="M-11 38 Q0 30 11 38" fill="none" stroke="#c7bca9" stroke-width="2" opacity=".8" />
+              <path d="M-18-39 Q-25-64-8-53 L-1-37Z" fill="#f3eee1" stroke="#29302d" stroke-width="3.5" stroke-linejoin="round" />
+              <path d="M18-39 Q25-64 8-53 L1-37Z" fill="#f3eee1" stroke="#29302d" stroke-width="3.5" stroke-linejoin="round" />
+              <ellipse cx="0" cy="-29" rx="20" ry="21" fill="#303332" stroke="#29302d" stroke-width="3.5" />
+              <path d="M-13-36 Q-10-45-3-42 Q1-38-3-34 Q-8-31-13-36Z" fill="#f3eee1" />
+              <path d="M8-29 Q12-34 15-30 Q16-26 11-24 Q8-25 8-29Z" fill="#f3eee1" />
+            </g>
+          </g>
+        </svg>
+
+        <div class="hud-message" id="hint">A trilha está chamando…</div>
+
+        <div class="overlay" id="overlay">
+          <div class="overlay-card">
+            <span class="eyebrow" id="overlay-eyebrow">UMA AVENTURA DE PATAS</span>
+            <h1 id="overlay-title">Bora, Manchinha!</h1>
+            <p id="overlay-copy">Siga pela trilha, desvie das pedras e atravesse os rios saltando ou pelas pontes. Nos rios longos, segure Espaço para encadear saltos entre as pedras. A noite chega conforme você avança. Cuidado com o Kinzo!</p>
+            <button class="primary-button" id="start-button" type="button">Começar a aventura <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+
+        <div class="touch-controls" aria-label="Controles do jogo">
+          <div class="move-pad">
+            <button type="button" data-key="ArrowLeft" aria-label="Mover para a esquerda">←</button>
+            <button type="button" data-key="ArrowDown" aria-label="Reduzir velocidade">↓</button>
+            <button type="button" data-key="ArrowRight" aria-label="Mover para a direita">→</button>
+            <button type="button" data-key="ArrowUp" aria-label="Acelerar">↑</button>
+          </div>
+          <button type="button" class="jump-button" data-key="Space">PULAR</button>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-controls">
+          <span class="control-hint"><span class="key-group"><kbd>←</kbd><kbd>→</kbd></span><span id="control-move">mover</span></span>
+          <span class="control-hint"><kbd>↑</kbd><span id="control-accelerate">acelerar</span></span>
+          <span class="control-hint"><kbd>↓</kbd><span id="control-slow">reduzir</span></span>
+          <span class="control-hint"><kbd id="control-space">Espaço</kbd><span id="control-jump">pular</span></span>
+          <span class="control-hint"><kbd>Esc</kbd><span id="control-pause">pausar</span></span>
+        </div>
+        <div class="credits-footer">
+          <div class="credits-left">
+            <span id="credits-made">Feito com carinho para o Manchinha</span>
+            <span class="credits-heart" aria-hidden="true">♥</span>
+          </div>
+          <div class="credits-center" id="credits-game-name">Manchinha — Trilha sem fim</div>
+          <div class="credits-right">
+            <a href="https://github.com/knarek/cowcat" target="_blank" rel="noopener noreferrer">https://github.com/knarek/cowcat</a>
+            <span>by</span>
+            <a href="https://koshnarek.com" target="_blank" rel="noopener noreferrer">Kosh Narek</a>
+          </div>
+        </div>
+      </footer>
+    </main>
+    <script src="game.js"></script>
+  </body>
+</html>
