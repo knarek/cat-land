@@ -31,6 +31,7 @@ On touch devices, use the on-screen controls.
 - Distance, speed, time-of-day, and best-distance indicators.
 - Best distance is saved in browser storage.
 - SVG-based game world and a standalone `cowcat-icon.svg` favicon.
+- Installable PWA with offline support and an app-style standalone view.
 
 ## Project files
 
@@ -38,3 +39,6 @@ On touch devices, use the on-screen controls.
 - `style.css` — layout, visual styling, and responsive controls.
 - `game.js` — gameplay, rendering, input, and translations.
 - `cowcat-icon.svg` — browser favicon.
+- `manifest.webmanifest` — PWA install metadata.
+- `service-worker.js` — offline app cache.
+- `pwa.js` — service-worker registration and install prompt.

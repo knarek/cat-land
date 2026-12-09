@@ -3,7 +3,7 @@
 INSTALL_DIR := ../koshnarek.com/cowcat
 INSTALL_REPO := ../koshnarek.com
 INSTALL_PATH := cowcat
-FILES := index.html cowcat-icon.svg style.css game.js
+FILES := index.html cowcat-icon.svg cowcat-icon-192.png cowcat-icon-512.png manifest.webmanifest service-worker.js pwa.js style.css game.js
 INSTALL_FILES := $(addprefix $(INSTALL_PATH)/,$(FILES))
 
 install:

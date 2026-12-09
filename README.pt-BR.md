@@ -31,6 +31,7 @@ Em dispositivos com tela sensível ao toque, use os controles na tela.
 - Indicadores de distância, velocidade, período do dia e recorde.
 - O recorde de distância fica salvo no armazenamento do navegador.
 - Mundo do jogo em SVG e ícone de favicon independente em `cowcat-icon.svg`.
+- PWA instalável com suporte offline e visual independente no navegador.
 
 ## Arquivos do projeto
 
@@ -38,3 +39,6 @@ Em dispositivos com tela sensível ao toque, use os controles na tela.
 - `style.css` — layout, estilos visuais e controles responsivos.
 - `game.js` — lógica do jogo, renderização, controles e traduções.
 - `cowcat-icon.svg` — favicon do navegador.
+- `manifest.webmanifest` — metadados de instalação da PWA.
+- `service-worker.js` — cache offline do aplicativo.
+- `pwa.js` — registro do service worker e solicitação de instalação.

@@ -4,7 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#17231c" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Manchinha" />
     <link rel="icon" type="image/svg+xml" href="cowcat-icon.svg" />
+    <link rel="apple-touch-icon" href="cowcat-icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <title>Manchinha — Trilha sem fim</title>
     <link rel="stylesheet" href="style.css" />
   </head>
@@ -35,6 +41,7 @@
             <option value="pt">PT-BR</option>
             <option value="en">EN</option>
           </select>
+          <button class="icon-button install-button" id="install-button" type="button" aria-label="Instalar aplicativo" title="Instalar aplicativo" hidden>↓</button>
           <button class="icon-button" id="pause-button" type="button" aria-label="Pausar jogo" title="Pausar (Esc)">Ⅱ</button>
         </div>
       </header>
@@ -155,5 +162,6 @@
       </footer>
     </main>
     <script src="game.js"></script>
+    <script src="pwa.js"></script>
   </body>
 </html>
