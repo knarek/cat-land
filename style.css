@@ -60,6 +60,7 @@ button { font: inherit; }
 @keyframes tail-sway { from { transform: rotate(-8deg); } to { transform: rotate(9deg); } }
 @keyframes cat-leap { 0% { transform: scale(1); } 38% { transform: scale(1.16) rotate(-4deg); } 100% { transform: scale(1.08); } }
 .hud-message { position: absolute; bottom: 16px; left: 50%; max-width: calc(100% - 32px); overflow: hidden; transform: translateX(-50%); padding: 7px 13px; border: 1px solid rgba(255,255,255,.22); border-radius: 20px; color: #fff; background: rgba(26, 39, 31, .48); font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 5px #30402e; backdrop-filter: blur(8px); }
+.hud-message.dog-warning { color: #ff6868; font-weight: 800; }
 
 .overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(14, 24, 21, .3); backdrop-filter: blur(2px); transition: opacity .25s, visibility .25s; }
 .overlay.hidden { visibility: hidden; opacity: 0; pointer-events: none; }
@@ -101,7 +102,7 @@ kbd { display: inline-block; min-width: 20px; padding: 4px 5px 3px; border: 1px 
   #world { position: absolute; inset: 0; }
   .overlay { padding: 16px; }
   .overlay-card { padding: 27px 19px 22px; }
-  .hud-message { bottom: 126px; font-size: 10px; }
+  .hud-message { top: 16px; bottom: auto; font-size: 10px; }
   .touch-controls { position: absolute; right: 15px; bottom: 17px; left: 15px; display: flex; justify-content: space-between; align-items: end; pointer-events: none; }
   .move-pad { display: grid; grid-template-columns: repeat(3, 43px); grid-template-rows: repeat(2, 42px); gap: 4px; pointer-events: auto; }
   .move-pad button, .jump-button { border: 1px solid rgba(255,255,255,.25); color: #fff; background: rgba(26, 39, 31, .62); backdrop-filter: blur(7px); touch-action: none; }

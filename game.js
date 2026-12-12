@@ -21,8 +21,9 @@ const RECORD_STORAGE_KEY = "manchinha-best-distance";
 const LANGUAGE_STORAGE_KEY = "manchinha-language";
 const RIVER_STONE_OFFSETS = [-210, -70, 70, 210];
 const RIVER_STONE_LANES = [0.5, 0.52, 0.48, 0.5];
+const ROAD_POSITIONS = [0.25, 0.55, 0.82];
 const EVENT_TYPES = ["bridge", "water", "rocks", "pit", "water", "rocks", "stone-river"];
-const DOG_CROSSING_HALF_DISTANCE = 600;
+const DOG_CROSSING_HALF_DISTANCE = 600 / 0.9;
 const DOG_SCALE = 1.65;
 const DOG_COLLISION_DISTANCE = 126;
 const translations = {
@@ -73,7 +74,7 @@ const translations = {
     hints: {
       initial: "A trilha está chamando…",
       start: (name) => `Encontre seu ritmo, ${name}, e fique de olho na trilha!`,
-      dogWarning: (name) => `Cuidado ${name}... o Kinzo quer te pegar!`,
+      dogWarning: (name) => `Cuidado ${name}! o Kinzo quer te pegar...`,
       dogPassed: (name) => `O cãozinho passou! Boa, ${name}!`,
       bridgePassed: (name) => `Ponte segura, ${name} — pode seguir!`,
       obstaclePassed: (name) => `Boa, ${name}! Passou pelo obstáculo.`,
@@ -208,12 +209,13 @@ function seeded(index, salt = 0) {
 
 function randomCatName(languageCode = language) {
   if (languageCode === "en") return "CowCat";
-  return Math.random() < 0.25 ? "Gatuncio" : "Manchinha";
+  return Math.random() < 0.45 ? "Gatuncio" : "Manchinha";
 }
 
 function showHint(key, name) {
   state.hintKey = key;
   state.hintName = name ?? (typeof translations.pt.hints[key] === "function" ? randomCatName("pt") : null);
+  hint.classList.toggle("dog-warning", key === "dogWarning");
   renderHint();
 }
 
@@ -411,6 +413,7 @@ function makeEvent(index) {
   const regularType = eventTypeAt(index);
   const isDogEvent = index % 23 === 11 && ![-1, 0, 1].some((offset) => eventTypeAt(index + offset) === "stone-river");
   const type = isDogEvent ? "dog" : regularType;
+  const removedRockIndex = type === "rocks" ? Math.floor(Math.random() * ROAD_POSITIONS.length) : null;
   return {
     index,
     type,
@@ -418,8 +421,22 @@ function makeEvent(index) {
     bridgeFraction: 0.34 + seeded(index, 29) * 0.5,
     riverLength: type === "stone-river" ? 660 : 130,
     stonesPassed: 0,
+    removedRockIndex,
+    tallRock: type === "rocks" && [0, 2].includes(removedRockIndex) && Math.random() < 0.1,
+    pitPositions: type === "pit" ? makePitPositions() : [],
     warningShown: false,
   };
+}
+
+function makePitPositions() {
+  const variation = Math.random();
+  if (variation < 0.25) return [Math.floor(Math.random() * ROAD_POSITIONS.length)];
+  if (variation < 0.95) {
+    const pair = Math.random();
+    if (pair < 1 / 3) return [0, 2];
+    return pair < 2 / 3 ? [0, 1] : [1, 2];
+  }
+  return [0, 1, 2];
 }
 
 function eventTypeAt(index) {
@@ -469,26 +486,75 @@ function drawHazards() {
     const group = element("g", { transform: `translate(${left} ${y})` });
 
     if (event.type === "pit") {
-      group.append(
-        element("path", { d: `M -10 -33 Q ${width * .3} -44 ${width * .55} -32 T ${width + 10} -33 V 34 Q ${width * .7} 44 ${width * .4} 33 T -10 34 Z`, fill: "#574637", stroke: "#d5b484", "stroke-width": "5" }),
-        element("path", { d: `M 0 -22 Q ${width * .45} -28 ${width} -21 M 0 22 Q ${width * .5} 29 ${width} 20`, fill: "none", stroke: "#372e29", "stroke-width": "3", opacity: ".8" }),
-      );
+      for (const positionIndex of event.pitPositions) {
+        const position = ROAD_POSITIONS[positionIndex];
+        const x = width * position + (seeded(i, position * 10) - .5) * 24;
+        const rx = width * .115 + seeded(i, position * 4) * 10;
+        const ry = 30 + seeded(i, position * 7) * 8;
+        group.append(
+          element("path", {
+            d: `M ${x - rx * .82} ${-ry * .2} C ${x - rx * .98} ${-ry * .9} ${x - rx * .22} ${-ry} ${x + rx * .34} ${-ry * .86} C ${x + rx} ${-ry * .66} ${x + rx * .94} ${-ry * .15} ${x + rx * .74} ${ry * .46} C ${x + rx * .54} ${ry * .94} ${x - rx * .12} ${ry} ${x - rx * .82} ${ry * .68} C ${x - rx * 1.08} ${ry * .44} ${x - rx * .96} ${-ry * .04} ${x - rx * .82} ${-ry * .2} Z`,
+            fill: "#574637", stroke: "#d5b484", "stroke-width": "5",
+          }),
+          element("path", {
+            d: `M ${x - rx * .55} ${-ry * .25} Q ${x} ${-ry * .7} ${x + rx * .48} ${-ry * .22} M ${x - rx * .5} ${ry * .34} Q ${x} ${ry * .7} ${x + rx * .45} ${ry * .28}`,
+            fill: "none", stroke: "#372e29", "stroke-width": "3", opacity: ".8",
+          }),
+        );
+      }
       addLabel(group, width, translations[language].obstacleLabels.pit);
     } else {
-      group.append(element("path", { d: `M -10 -30 H ${width + 10} V 30 H -10 Z`, fill: "#8e7757", opacity: ".38" }));
-      for (const rock of [0.25, 0.55, 0.82]) {
-        const x = width * rock + (seeded(i, rock * 10) - .5) * 24;
-        const size = 14 + seeded(i, rock * 4) * 7;
-        group.append(
-          element("ellipse", { cx: x, cy: 4, rx: size * 1.1, ry: size * .72, fill: "#665d50", opacity: ".3" }),
-          element("path", { d: `M ${x - size} 0 Q ${x - size * .7} ${-size * 1.2} ${x + size * .2} ${-size} Q ${x + size * 1.2} ${-size * .6} ${x + size} ${size * .2} Q ${x + size * .3} ${size} ${x - size} 0 Z`, fill: "#8e9287", stroke: "#62685f", "stroke-width": "2" }),
-          element("path", { d: `M ${x - size * .45} ${-size * .35} Q ${x} ${-size * .8} ${x + size * .35} ${-size * .45}`, fill: "none", stroke: "#b9b9a8", "stroke-width": "2", opacity: ".75" }),
-        );
+      const visibleRockIndices = ROAD_POSITIONS
+        .map((_, rockIndex) => rockIndex)
+        .filter((rockIndex) => rockIndex !== event.removedRockIndex);
+      if (visibleRockIndices[1] === visibleRockIndices[0] + 1) {
+        const rockPositions = visibleRockIndices.map((rockIndex) => {
+          const rock = ROAD_POSITIONS[rockIndex];
+          return {
+            x: width * rock + (seeded(i, rock * 10) - .5) * 24,
+            size: 14 + seeded(i, rock * 4) * 7,
+          };
+        });
+        drawMergedRock(group, rockPositions[0], rockPositions[1], event.tallRock);
+      } else {
+        for (const rockIndex of visibleRockIndices) {
+          const rock = ROAD_POSITIONS[rockIndex];
+          const x = width * rock + (seeded(i, rock * 10) - .5) * 24;
+          const size = 14 + seeded(i, rock * 4) * 7;
+          drawRock(group, x, size);
+        }
       }
       addLabel(group, width, translations[language].obstacleLabels.rocks);
     }
     hazardsLayer.append(group);
   }
+}
+
+function drawRock(group, x, size) {
+  group.append(
+    element("ellipse", { cx: x, cy: 4, rx: size * 1.1, ry: size * .72, fill: "#665d50", opacity: ".3" }),
+    element("path", { d: `M ${x - size} 0 Q ${x - size * .7} ${-size * 1.2} ${x + size * .2} ${-size} Q ${x + size * 1.2} ${-size * .6} ${x + size} ${size * .2} Q ${x + size * .3} ${size} ${x - size} 0 Z`, fill: "#8e9287", stroke: "#62685f", "stroke-width": "2" }),
+    element("path", { d: `M ${x - size * .45} ${-size * .35} Q ${x} ${-size * .8} ${x + size * .35} ${-size * .45}`, fill: "none", stroke: "#b9b9a8", "stroke-width": "2", opacity: ".75" }),
+  );
+}
+
+function drawMergedRock(group, first, second, tall) {
+  const left = Math.min(first.x, second.x);
+  const right = Math.max(first.x, second.x);
+  const size = (first.size + second.size) / 2;
+  const height = size * (tall ? 2.2 : 1.2);
+  const center = (left + right) / 2;
+  group.append(
+    element("ellipse", { cx: center, cy: 4, rx: (right - left) / 2 + size * 1.1, ry: size * .72, fill: "#665d50", opacity: ".3" }),
+    element("path", {
+      d: `M ${left - size} 0 Q ${left - size * .7} ${-height * .8} ${left + size * .2} ${-height} Q ${center} ${-height * 1.15} ${right + size * .2} ${-height} Q ${right + size * 1.2} ${-height * .6} ${right + size} ${size * .2} Q ${right + size * .3} ${size} ${left - size} 0 Z`,
+      fill: "#8e9287", stroke: "#62685f", "stroke-width": "2",
+    }),
+    element("path", {
+      d: `M ${left - size * .45} ${-height * .35} Q ${center} ${-height * 1.05} ${right + size * .35} ${-height * .45}`,
+      fill: "none", stroke: "#b9b9a8", "stroke-width": "2", opacity: ".75",
+    }),
+  );
 }
 
 function drawDog(x, progress) {
@@ -666,14 +732,24 @@ function eventPassed(event) {
       return;
     }
   }
-  if ((event.type === "water" || event.type === "pit") && !airborne) {
+  if (event.type === "water" && !airborne) {
     finishGame(event.type);
     return;
   }
-  if (event.type === "rocks" && !airborne) {
+  if (event.type === "pit" && !airborne) {
     const [left, right] = roadBounds(playerY);
     const fraction = (state.playerX - left) / (right - left);
-    const hit = [0.25, 0.55, 0.82].some((rockX) => Math.abs(fraction - rockX) < 0.105);
+    const hit = ROAD_POSITIONS.some((position, positionIndex) =>
+      event.pitPositions.includes(positionIndex) && Math.abs(fraction - position) < 0.105
+    );
+    if (hit) finishGame("pit");
+  }
+  if (event.type === "rocks" && (!airborne || event.tallRock)) {
+    const [left, right] = roadBounds(playerY);
+    const fraction = (state.playerX - left) / (right - left);
+    const hit = ROAD_POSITIONS.some((rockX, rockIndex) =>
+      rockIndex !== event.removedRockIndex && Math.abs(fraction - rockX) < 0.105
+    );
     if (hit) finishGame("rocks");
   }
   if (!state.ended) {
